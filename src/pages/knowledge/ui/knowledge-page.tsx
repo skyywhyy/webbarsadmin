@@ -1,3 +1,4 @@
+import { describeLoadError } from '@/shared/api/client'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, DragEvent as ReactDragEvent, MouseEvent } from 'react'
 import { Toast, useToast } from '@/shared/ui/toast'
@@ -91,9 +92,9 @@ export function KnowledgePage() {
         setDocumentsError('')
         setIsLoadingDocuments(false)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setDocumentsError('Не удалось загрузить список документов.')
+          setDocumentsError('Не удалось загрузить список документов. ' + describeLoadError(error))
           setIsLoadingDocuments(false)
         }
       })
@@ -196,7 +197,7 @@ export function KnowledgePage() {
             uploaded += 1
           } catch (error) {
             const reason = error instanceof Error && error.message === 'Выберите непустой файл PDF, DOCX или TXT.'
-              ? 'нужен непустой файл PDF, DOCX или TXT' : 'ошибка загрузки'
+              ? 'нужен непустой файл PDF, DOCX или TXT' : describeLoadError(error)
             failed.push(file.name + ' — ' + reason)
           }
         }

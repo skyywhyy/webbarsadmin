@@ -1,3 +1,4 @@
+import { describeLoadError } from '@/shared/api/client'
 import { useEffect, useId, useState } from 'react'
 import { loadTechnicalAnalytics } from '../model/api'
 import { formatMetric, formatMilliseconds, summarizeTechnicalAnalytics } from '../model/technical-analytics'
@@ -5,7 +6,7 @@ import type { TechnicalAnalytics, TechnicalRange } from '../model/technical-anal
 import { RequestCostMetrics } from './request-cost-metric'
 import styles from './home-page.module.css'
 
-type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: TechnicalAnalytics }
+type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: TechnicalAnalytics }
 
 export function RequestAnalytics({ range }: { range: TechnicalRange }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
@@ -16,8 +17,8 @@ export function RequestAnalytics({ range }: { range: TechnicalRange }) {
     const controller = new AbortController()
     loadTechnicalAnalytics(range, controller.signal).then((data) => {
       if (!controller.signal.aborted) setState({ status: 'ready', data })
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ status: 'error' })
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setState({ status: 'error', message: describeLoadError(error) })
     })
     return () => controller.abort()
   }, [range, attempt])
@@ -25,7 +26,7 @@ export function RequestAnalytics({ range }: { range: TechnicalRange }) {
   if (state.status === 'loading') return <p className={styles.analyticsLoading} role="status"><span className={styles.loadingText}>Загружаем аналитику…</span></p>
   if (state.status === 'error') return (
     <div className={styles.loadError} role="alert">
-      <p>Не удалось загрузить аналитику. Попробуйте ещё раз.</p>
+      <p>Не удалось загрузить аналитику. {state.message}</p>
       <button type="button" onClick={() => { setState({ status: 'loading' }); setAttempt((value) => value + 1) }}>Повторить</button>
     </div>
   )

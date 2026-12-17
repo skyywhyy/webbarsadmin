@@ -1,3 +1,4 @@
+import { describeLoadError } from '@/shared/api/client'
 import { useEffect, useState } from 'react'
 import { Select } from '@/shared/ui/select'
 import { loadAnalyticsDocuments } from '../model/api'
@@ -13,7 +14,7 @@ const sizeOptions = [
   { value: 'medium', label: '1–5 МБ' },
   { value: 'large', label: 'Больше 5 МБ' },
 ] as const
-type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; documents: AnalyticsDocument[] }
+type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; documents: AnalyticsDocument[] }
 
 export function DocumentFormatChart({ period }: { period?: DocumentPeriod } = {}) {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
@@ -25,8 +26,8 @@ export function DocumentFormatChart({ period }: { period?: DocumentPeriod } = {}
     const controller = new AbortController()
     loadAnalyticsDocuments(controller.signal).then((documents) => {
       if (!controller.signal.aborted) setState({ status: 'ready', documents })
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ status: 'error' })
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setState({ status: 'error', message: describeLoadError(error) })
     })
     return () => controller.abort()
   }, [attempt])
@@ -52,7 +53,7 @@ export function DocumentFormatChart({ period }: { period?: DocumentPeriod } = {}
       {state.status === 'loading' && <p className={styles.analyticsLoading} role="status"><span className={styles.loadingText}>Загружаем диаграмму…</span></p>}
       {state.status === 'error' && (
         <div className={styles.loadError} role="alert">
-          <p>Не удалось загрузить диаграмму. Попробуйте ещё раз.</p>
+          <p>Не удалось загрузить диаграмму. {state.message}</p>
           <button type="button" onClick={() => { setState({ status: 'loading' }); setAttempt((value) => value + 1) }}>Повторить</button>
         </div>
       )}

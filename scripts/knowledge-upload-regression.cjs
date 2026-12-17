@@ -30,6 +30,7 @@ async function scenario(run) {
     react: { Fragment: 'fragment', useEffect() {}, useRef(value) { const index = ri++; return refs[index] ||= { current: value } },
       useState(value) { const index = si++; if (!(index in state)) state[index] = value; return [state[index], next => { state[index] = typeof next === 'function' ? next(state[index]) : next }] } },
     'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@/shared/api/client': { describeLoadError: error => error.message || 'Ошибка' },
     '@/shared/ui/toast': { Toast: 'toast', useToast: () => ({ toast: '', showToast: (...args) => toasts.push(args) }) },
     '@/shared/ui/table': { useAnimatedRows: () => ({ bodyRef: {}, removeRow(_id, onRemove) { onRemove() } }) },
     '@/shared/ui/dialog': { useAnimatedDialog: () => ({ dialog: {}, closeDialog() {} }) },

@@ -79,6 +79,7 @@ function scenario() {
   })
   const page = compile('src/pages/home/ui/document-analytics.tsx', {
     react: hooks, 'react/jsx-runtime': jsxRuntime,
+    '@/shared/api/client': { describeLoadError: error => error.message || 'Ошибка' },
     '../model/api': api, '../model/analytics': model, '../model/technical-analytics': technical,
     './document-format-chart': { DocumentFormatChart: 'format-chart' },
     './home-page.module.css': cssModule,
@@ -156,7 +157,8 @@ async function main() {
   switching.page.unmount()
 
   const home = compile('src/pages/home/ui/home-page.tsx', {
-    react: hooks, 'react/jsx-runtime': jsxRuntime, '@/shared/ui/select': { Select: 'select' },
+    react: hooks, 'react/jsx-runtime': jsxRuntime,
+    '@/shared/api/client': { describeLoadError: error => error.message || 'Ошибка' }, '@/shared/ui/select': { Select: 'select' },
     './document-analytics': { DocumentAnalytics: 'documents' }, './request-analytics': { RequestAnalytics: 'requests' },
     '../model/technical-analytics': technical, '../model/analytics': model, './home-page.module.css': cssModule,
   })

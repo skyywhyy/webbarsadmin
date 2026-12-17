@@ -1,3 +1,4 @@
+import { describeLoadError } from '@/shared/api/client'
 import { useEffect, useState } from 'react'
 import { Toast, useToast } from '@/shared/ui/toast'
 import { useAnimatedRows } from '@/shared/ui/table'
@@ -33,9 +34,9 @@ export function SupportTeamPage() {
         setError('')
         setLoading(false)
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
-          setError('Не удалось загрузить сотрудников. Попробуйте ещё раз.')
+          setError(describeLoadError(error))
           setLoading(false)
         }
       })
@@ -91,7 +92,7 @@ export function SupportTeamPage() {
           <div className={styles.loadError} role="alert">
             <div>
               <p className={styles.loadErrorTitle}>Не удалось загрузить сотрудников</p>
-              <p className={styles.loadErrorDescription}>Попробуйте обновить список чуть позже.</p>
+              <p className={styles.loadErrorDescription}>{error}</p>
             </div>
             <button className={styles.retryButton} type="button" onClick={() => { setError(''); setLoading(true); setRevision((value) => value + 1) }}>Попробовать снова</button>
           </div>

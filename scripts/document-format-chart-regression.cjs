@@ -41,6 +41,7 @@ async function scenario(data, period) {
       useEffect(effect) { if (!effectStarted) { effectStarted = true; effect() } },
     },
     'react/jsx-runtime': { jsx, jsxs: jsx },
+    '@/shared/api/client': { describeLoadError: error => error.message || 'Ошибка' },
     '@/shared/ui/select': { Select: 'select' },
     '../model/api': { loadAnalyticsDocuments: async () => { loads++; return data } },
     '../model/analytics': model,

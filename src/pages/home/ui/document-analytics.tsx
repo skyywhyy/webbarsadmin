@@ -1,3 +1,4 @@
+import { describeLoadError } from '@/shared/api/client'
 import { useEffect, useState } from 'react'
 import { loadDocumentAnalytics } from '../model/api'
 import { formatBytes } from '../model/analytics'
@@ -6,7 +7,7 @@ import { formatMetric, formatMilliseconds } from '../model/technical-analytics'
 import { DocumentFormatChart } from './document-format-chart'
 import styles from './home-page.module.css'
 
-type LoadState = { period: DocumentPeriod } & ({ status: 'loading' } | { status: 'error' } | { status: 'ready'; data: DocumentAnalyticsData })
+type LoadState = { period: DocumentPeriod } & ({ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; data: DocumentAnalyticsData })
 
 export function DocumentAnalytics({ period }: { period: DocumentPeriod }) {
   const [state, setState] = useState<LoadState>({ period, status: 'loading' })
@@ -16,8 +17,8 @@ export function DocumentAnalytics({ period }: { period: DocumentPeriod }) {
     const controller = new AbortController()
     loadDocumentAnalytics(period.range, controller.signal).then((data) => {
       if (!controller.signal.aborted) setState({ period, status: 'ready', data })
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ period, status: 'error' })
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setState({ period, status: 'error', message: describeLoadError(error) })
     })
     return () => controller.abort()
   }, [period, attempt])
@@ -39,7 +40,7 @@ export function DocumentAnalytics({ period }: { period: DocumentPeriod }) {
       {status === 'loading' && <p className={styles.analyticsLoading} role="status"><span className={styles.loadingText}>Загружаем статистику документов…</span></p>}
       {status === 'error' && (
         <div className={styles.loadError} role="alert">
-          <p>Не удалось загрузить статистику документов. Попробуйте ещё раз.</p>
+          <p>Не удалось загрузить статистику документов. {state.status === 'error' && state.message}</p>
           <button type="button" onClick={() => { setState({ period, status: 'loading' }); setAttempt((value) => value + 1) }}>Повторить</button>
         </div>
       )}
